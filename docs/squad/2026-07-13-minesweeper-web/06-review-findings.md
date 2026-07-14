@@ -189,3 +189,102 @@ experience that R14 exists to guarantee.
 Route #1–#5 back to Sophie/Brendan. Items #6–#12 are author's-choice cleanups.
 
 **Verdict: CHANGES REQUIRED**
+
+---
+
+# Re-review (2026-07-14)
+
+**Reviewer:** Linus. Re-reviewing after the fix and test commits: `5c9e455`
+(fixes), `45e71dc` + `ac5997f` (test suites), `e8a0eba` (untrack build artifact),
+plus Don's §5.2 spec correction.
+
+## Re-verification of the toolchain
+
+| Check | Result |
+|---|---|
+| `npm test` | 171 passed, 15 files (engine + selectors + hooks + all UI components + App integration) |
+| `npm run lint` | ESLint + Prettier clean |
+| `npm run build` | succeeds (154 kB JS / 2.77 kB CSS gz) |
+
+I verified each fix against the actual code, not the changelog, and spot-checked
+the new UI/hook suites for hollow or bug-encoding assertions.
+
+## Per-finding disposition
+
+**#1 — Invalid grid ARIA (missing `role="row"`) — RESOLVED.**
+`Board.tsx:93-94` now wraps each row in `<div role="row" style={{display:"contents"}}>`.
+`display:contents` is the correct technique: the row joins the accessibility tree
+while the CSS grid layout is unaffected. Pinned by `Board.test.tsx:33-45`, which
+asserts nine rows each owning nine gridcells — a real, structural assertion.
+
+**#2 — Focus-outline color collided with `--num-4` — RESOLVED.**
+`tokens.css:28` is now `--focus-outline: #0066cc`, distinct from all of
+`--num-1..8` (`#000080` is num-4; the new value matches none). Contrast holds:
+~3.05:1 against covered `#c0c0c0` and ~4.1:1 against revealed `#dfdfdf`, both ≥3:1
+per Don §8 (the covered case is thin but passing). Pinned by the new
+`tokens.test.ts`, which parses the CSS and asserts the outline value is not among
+the eight number colors. (Note: that test guards color collision only, not the
+contrast ratio — contrast remains a manual check. Non-blocking coverage gap.)
+
+**#3 — Focus stolen into the board on load / on reset — RESOLVED.**
+`Board.tsx:15,75-79` gate the `.focus()` effect behind a `navigationMode` flag
+that is only set by an arrow keydown and cleared on the `ready` transition. Mount
+and new-game resets no longer pull DOM focus into the grid; genuine arrow
+navigation still moves focus as before. Pinned by `Board.test.tsx:234-241`
+("does not move DOM focus into the board on initial mount").
+
+**#4 — `React.memo` defeated by passing whole `gameState` to every Cell — RESOLVED.**
+`Cell` no longer takes a `gameState` prop; `Board.tsx:98,110` computes the
+aria-label string once per cell and passes it down (`Cell.tsx:15,19`). Remaining
+props are the stable `cell` reference (copy-on-write), primitives, stable
+`useCallback` handlers, and a label string that is value-equal for unchanged
+cells — so `memo` now genuinely skips unchanged cells and the documented
+architecture is honored. (The regression test `Board.test.tsx:243` is weakly
+named — it asserts accessible names exist rather than proving the prop is gone —
+but it asserts something real and passes; I confirmed the actual fix by reading
+the code. Minor test-naming nit, not blocking.)
+
+**#5 — Face-button tab order contradicted Don §5.2 — RESOLVED (spec correction).**
+Closed without code change. Don added an authoritative correction note to
+`03-ux-design.md:181-185` ruling the earlier §5.2 draft internally inconsistent
+with the §2 layout (header bar above board) and blessing the implemented order:
+DOM = visual = tab order, face button before board. The finding was a spec
+ambiguity, and the spec owner has resolved it in the implementation's favor.
+Accepted.
+
+**Nits #6, #7, #8, #10, #11 — RESOLVED.**
+- #6 dead ternary: `Cell.tsx:39` now renders `<MineGlyph />` unconditionally;
+  triggering distinction is carried by the `.triggering` class, pinned by
+  `Cell.test.tsx:257-296`.
+- #7 Enter/Space double-dispatch: the grid keydown no longer handles Enter/Space
+  (`Board.tsx:71` comment); native button activation is the single path. Pinned
+  by `Board.test.tsx:170-196` ("...calls onReveal exactly once").
+- #8 import path: `App.tsx:1` is now `import './styles/tokens.css'`.
+- #10 face button name: `FaceButton.tsx:12` now has `aria-label="New game"`.
+- #11 win-flags expression: `engine.ts:85` is now `flagsPlaced: difficulty.mines`.
+
+**Nits #9, #12 — not addressed; acceptable.**
+#9 (radiogroup redundant ARIA / single-tab-stop) was explicitly blessed by Don §8
+and I flagged it only for awareness. #12 (chord stub signature; tick-counting
+timer) is Milestone-2 / behavioral-nuance territory. Neither is a should-fix;
+leaving them is the author's call, consistent with my original severities.
+
+## Test-suite spot-check
+
+The new suites (Board, Cell, DifficultySelector, FaceButton, LcdCounter,
+StatusLine, HeaderBar, App, useGame, useTimer, plus engine gap-fill E1-E9) query
+by role/label/text and assert observable behavior, not implementation details. I
+found no test that asserts nothing and none that encode buggy behavior as
+expected. The four findings that were code fixes (#1, #3, #4, #7) and #2 each have
+a dedicated regression test that would fail if the fix regressed. The only
+weakness is the mis-named `Board.test.tsx:243` noted above — cosmetic.
+
+## Disposition
+
+All five should-fix findings (#1–#5) are resolved — four by verified code change,
+one by an authoritative spec correction from the design owner. All five addressed
+nits are confirmed fixed. No new defects introduced; the engine is unchanged
+except the #11 simplification. Toolchain is green with materially expanded,
+honest coverage (84 → 171 tests).
+
+**Verdict: APPROVED**
