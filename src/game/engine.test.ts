@@ -407,4 +407,133 @@ describe('engine', () => {
       expect(EXPERT.mines).toBe(99);
     });
   });
+
+  describe('engine gap-fill tests (Kent plan E1-E9)', () => {
+    it('E2: first click at board corner and its neighbors are safe', () => {
+      const game = createGame(BEGINNER);
+      const result = reveal(game, 0); // Top-left corner
+
+      // After first reveal, mines are placed. Corner and its 3 neighbors should be safe
+      expect(result.cells[0]?.hasMine).toBe(false); // (0,0)
+      expect(result.cells[1]?.hasMine).toBe(false); // (0,1)
+      expect(result.cells[9]?.hasMine).toBe(false); // (1,0)
+      expect(result.cells[10]?.hasMine).toBe(false); // (1,1)
+      expect(result.minesPlaced).toBe(true);
+      expect(result.status).toBe('playing');
+    });
+
+    it('E1: cascade stops at numbered boundary', () => {
+      // Build state with center 0-adjacent, neighbors 1+, and beyond-boundary cells left covered
+      const game = createGame(BEGINNER);
+      const cells = game.cells.map((c) => ({ ...c }));
+
+      // Index 0: adjacent 0, neighbors have adjacent 1, beyond are uncovered
+      cells[0] = { ...cells[0]!, adjacent: 0, state: 'covered' as const };
+      cells[1] = { ...cells[1]!, adjacent: 1, state: 'covered' as const };
+      cells[9] = { ...cells[9]!, adjacent: 1, state: 'covered' as const };
+      cells[10] = { ...cells[10]!, adjacent: 1, state: 'covered' as const };
+      // Simulate cells 2 steps away still covered (different cascade region)
+      cells[2] = { ...cells[2]!, adjacent: 2, state: 'covered' as const };
+      cells[11] = { ...cells[11]!, adjacent: 3, state: 'covered' as const };
+
+      const state = { ...game, cells: cells as readonly Cell[], minesPlaced: true } as GameState;
+      const revealed = reveal(state, 0);
+
+      expect(revealed.cells[0]?.state).toBe('revealed');
+      expect(revealed.cells[1]?.state).toBe('revealed');
+      expect(revealed.cells[9]?.state).toBe('revealed');
+      expect(revealed.cells[10]?.state).toBe('revealed');
+      // Cells 2+ steps away should stay covered (boundary stops cascade)
+      expect(revealed.cells[2]?.state).toBe('covered');
+    });
+
+    it('E3: copy-on-write preserves object identity for unchanged cells', () => {
+      const game = createGame(BEGINNER);
+      let state = reveal(game, 40);
+
+      // Get the state from far away
+      const before = state.cells[0];
+      // Flag a different cell (index 41, outside cascade of 40)
+      state = toggleFlag(state, 41);
+      const after = state.cells[0];
+
+      // Reference equality check (toBe, not toEqual)
+      expect(before).toBe(after);
+    });
+
+    it('E4: chord action dispatched through reducer is no-op', () => {
+      const game = createGame(BEGINNER);
+      const state = reveal(game, 0);
+      const result = reducer(state, { type: 'chord', index: 5 });
+      expect(result).toEqual(state);
+    });
+
+    it('E5: win reached via cascade reveal sets status won', () => {
+      // Build a 3x3 board with 1 mine at index 8
+      const smallDifficulty: typeof BEGINNER = {
+        id: 'beginner',
+        label: 'Test',
+        width: 3,
+        height: 3,
+        mines: 1,
+      };
+      const game = createGame(smallDifficulty);
+
+      // Build cells: all zero-adjacent except around the mine
+      const cells = game.cells.map((c, idx) => ({
+        ...c,
+        hasMine: idx === 8,
+        adjacent: 0,
+        state: 'covered' as const,
+      }));
+
+      const state = {
+        ...game,
+        cells: cells as readonly Cell[],
+        difficulty: smallDifficulty,
+        minesPlaced: true,
+      } as GameState;
+      const revealed = reveal(state, 0);
+
+      expect(revealed.status).toBe('won');
+      expect(revealed.cells[8]?.state).toBe('flagged');
+    });
+
+    it('E6: flagsPlaced equals mine count on win', () => {
+      const game = createGame(BEGINNER);
+      const boardSize = BEGINNER.width * BEGINNER.height;
+      const mineCount = BEGINNER.mines;
+
+      // Build with mines at end
+      const mineIndices = new Set<number>();
+      for (let i = 0; i < mineCount; i++) {
+        mineIndices.add(boardSize - 1 - i);
+      }
+
+      const cells = game.cells.map((c, idx) => ({
+        ...c,
+        hasMine: mineIndices.has(idx),
+        adjacent: 0,
+        state: 'covered' as const,
+      }));
+
+      let gameState = { ...game, cells: cells as readonly Cell[], minesPlaced: true } as GameState;
+
+      // Reveal all safe cells
+      for (let idx = 0; idx < boardSize; idx++) {
+        if (!mineIndices.has(idx)) {
+          gameState = reveal(gameState, idx);
+        }
+      }
+
+      expect(gameState.status).toBe('won');
+      expect(gameState.flagsPlaced).toBe(BEGINNER.mines);
+    });
+
+    it('E9: reveal with out-of-range index returns state unchanged', () => {
+      const game = createGame(BEGINNER);
+      const result = reveal(game, 999);
+      expect(result).toEqual(game);
+    });
+  });
 });

@@ -93,6 +93,29 @@ describe('board', () => {
         expect(withMines[idx]?.hasMine).toBe(false);
       });
     });
+
+    it('E7: safe index at corner excludes only corner and three neighbors', () => {
+      const seededRng = (() => {
+        let value = 0;
+        return () => {
+          value = (value + 0.1) % 1;
+          return value;
+        };
+      })();
+
+      const board = createBoard(BEGINNER);
+      const safeIndex = 0; // top-left corner of 9x9 board
+      const withMines = placeMines(board, BEGINNER, safeIndex, seededRng);
+
+      // Corner (0,0) only has 3 neighbors:
+      // (0,0)=0 (safe), (0,1)=1, (1,0)=9, (1,1)=10
+      expect(withMines[0]?.hasMine).toBe(false); // safeIndex
+      expect(withMines[1]?.hasMine).toBe(false); // neighbor
+      expect(withMines[9]?.hasMine).toBe(false); // neighbor
+      expect(withMines[10]?.hasMine).toBe(false); // neighbor
+      // Cells far from corner should have mines (via seededRng)
+      expect(withMines.filter((c) => c.hasMine).length).toBe(10);
+    });
   });
 
   describe('computeAdjacents', () => {

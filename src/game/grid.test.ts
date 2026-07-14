@@ -73,4 +73,20 @@ describe('grid math', () => {
       });
     });
   });
+
+  describe('round-trip conversions', () => {
+    it('E8: toCoord/toIndex round-trip matches for every cell on Beginner board', () => {
+      const width = 9;
+      const height = 9;
+
+      for (let row = 0; row < height; row++) {
+        for (let col = 0; col < width; col++) {
+          const index = toIndex(row, col, width);
+          const coord = toCoord(index, width);
+          expect(coord.row).toBe(row);
+          expect(coord.col).toBe(col);
+        }
+      }
+    });
+  });
 });
