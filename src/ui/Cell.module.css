@@ -1,0 +1,53 @@
+.cell {
+  width: var(--cell-size);
+  height: var(--cell-size);
+  border: 2px outset #ffffff;
+  border-right-color: #808080;
+  border-bottom-color: #808080;
+  background-color: var(--cell-covered-bg);
+  cursor: pointer;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: bold;
+  font-size: 12px;
+  color: #000000;
+}
+
+.covered {
+  background-color: var(--cell-covered-bg);
+  border-style: outset;
+}
+
+.flagged {
+  background-color: var(--cell-covered-bg);
+  border-style: outset;
+}
+
+.revealed {
+  background-color: var(--cell-revealed-bg);
+  border-style: inset;
+  border-top-color: #808080;
+  border-left-color: #808080;
+  border-right-color: #ffffff;
+  border-bottom-color: #ffffff;
+  cursor: default;
+}
+
+.focused {
+  outline: 2px solid var(--focus-outline);
+  outline-offset: -2px;
+}
+
+.triggering {
+  background-color: #ff0000;
+}
+
+.cell:active:not(.revealed) {
+  border-style: inset;
+  border-top-color: #808080;
+  border-left-color: #808080;
+  border-right-color: #ffffff;
+  border-bottom-color: #ffffff;
+}

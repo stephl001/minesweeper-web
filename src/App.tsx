@@ -1,31 +1,28 @@
 import '../src/styles/tokens.css';
+import { BEGINNER, statusLineText, minesRemaining } from './game';
+import { useGame } from './hooks/useGame';
+import { useTimer } from './hooks/useTimer';
 import DifficultySelector from './ui/DifficultySelector';
 import HeaderBar from './ui/HeaderBar';
 import StatusLine from './ui/StatusLine';
-import { BEGINNER, GameState, statusLineText, minesRemaining } from './game';
+import Board from './ui/Board';
 
 export default function App() {
-  const mockGame: GameState = {
-    status: 'ready',
-    difficulty: BEGINNER,
-    cells: [],
-    minesPlaced: false,
-    flagsPlaced: 0,
-    revealedSafe: 0,
-    triggeringMine: null,
-  };
+  const { state, reveal, flag, chord, newGame, setDifficulty } = useGame(BEGINNER);
+  const { elapsed } = useTimer(state.status);
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '10px' }}>
       <h1>Minesweeper</h1>
-      <DifficultySelector current={mockGame.difficulty.id} onSelect={() => {}} />
+      <DifficultySelector current={state.difficulty.id} onSelect={setDifficulty} />
       <HeaderBar
-        minesRemaining={minesRemaining(mockGame)}
-        elapsed={0}
-        status={mockGame.status}
-        onNewGame={() => {}}
+        minesRemaining={minesRemaining(state)}
+        elapsed={elapsed}
+        status={state.status}
+        onNewGame={newGame}
       />
-      <StatusLine text={statusLineText(mockGame, 0)} />
+      <Board state={state} onReveal={reveal} onFlag={flag} onChord={chord} />
+      <StatusLine text={statusLineText(state, elapsed)} />
     </div>
   );
 }
