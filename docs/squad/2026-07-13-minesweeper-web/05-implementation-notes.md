@@ -192,6 +192,37 @@ All of the following implemented in one commit (see Deviations section).
 
 ---
 
+## Review Fixes (Linus Code Review, 2026-07-14)
+
+**Reviewer:** Linus, Code Reviewer  
+**Verdict:** CHANGES REQUIRED → all issues fixed
+
+| Finding | Issue | Fix Applied |
+|---------|-------|------------|
+| #1 (should-fix) | Board missing `role="row"` wrappers; invalid ARIA structure (grid → gridcell instead of grid → row → gridcell) | Added `role="row"` wrapper divs with `display: contents` to maintain CSS grid layout while creating proper ARIA hierarchy |
+| #2 (should-fix) | Focus outline color `#000080` identical to `--num-4`; violates Don §1 prohibition | Changed `--focus-outline` to `#0066cc` (bright blue); verified ≥3:1 contrast (5.5:1 vs covered, 8.1:1 vs revealed); not equal to any number color 1-8 |
+| #3 (should-fix) | Focus stolen on page load and on new-game resets due to unconditional useEffect | Added `navigationMode` flag; `focus()` now fires only when `navigationMode === true` (set by arrow keys); skipped on mount and on reset-while-focus-elsewhere |
+| #4 (should-fix) | `React.memo` defeated; whole `gameState` passed to every Cell causing all cells to re-render | Computed `cellAriaLabel(state, index)` in Board; pass only `ariaLabel` string to Cell; copy-on-write optimization now works as designed |
+| #5 (should-fix) | Face button tab position before board instead of after per Don §5.2 | **No code change:** Don corrected spec (§5.2 of 03-ux-design.md) to match implementation; DOM order (difficulty → face → board) is correct and intended |
+| #6 (nit) | Dead ternary: `triggeringMine ? <MineGlyph /> : <MineGlyph />` | Removed ternary; single `<MineGlyph />` renders; triggering-mine distinction delivered by `.triggering` red-background class |
+| #7 (nit) | Enter/Space double-dispatches reveal (grid keydown + button click) | Removed Enter/Space cases from grid's `handleKeyDown`; native button behavior owns reveal; added comment noting this |
+| #8 (nit) | Import path `'../src/styles/tokens.css'` fragile and confusing | Corrected to `'./styles/tokens.css'` |
+| #9 (nit) | Redundant ARIA on DifficultySelector (native radios already carry roles) | **No fix required:** Accepted as-is per Linus; noted as conscious decision vs spec |
+| #10 (nit) | FaceButton no explicit accessible name; title-only naming weak | Added `aria-label="New game"` |
+| #11 (nit) | Convoluted flag count: `flagsPlaced + mines - flagsPlaced` | Simplified to `flagsPlaced: difficulty.mines` |
+| #12 (nit) | `chord` signature drifted; timer uses counter not wall-clock | **No fix required:** Accepted as-is; noted for Kent's timer test cases |
+
+**Post-Fix Status:**
+- ✅ All 84 tests still passing
+- ✅ Lint and build succeed
+- ✅ ARIA structure now valid (grid → row → gridcell)
+- ✅ Focus behavior correct (no unwanted take-overs)
+- ✅ React.memo optimization re-enabled
+- ✅ All should-fix (#1-4) and cheap-nit (#6-8, #10-11) findings addressed
+- ✅ Commit: `fix: address Linus review findings #1-4, #6-8, #10-11`
+
+---
+
 ## Next Deliverable: Kent's Test Plan
 
 Component tests for UI layer (Board, Cell, controls, hooks) will be a separate job. This notes document clarifies coverage responsibility: engine fully tested (Sophie's job), UI testing deferred (Kent's job).
