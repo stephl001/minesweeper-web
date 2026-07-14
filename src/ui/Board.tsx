@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect } from 'react';
-import { GameState } from '../game';
+import { GameState, cellAriaLabel } from '../game';
 import { Cell } from './Cell';
 import styles from './Board.module.css';
 
@@ -12,6 +12,7 @@ interface Props {
 
 export default function Board({ state, onReveal, onFlag, onChord }: Props) {
   const [cursor, setCursor] = useState(0);
+  const [navigationMode, setNavigationMode] = useState(false);
   const cellRefs = useRef<{ [key: number]: HTMLButtonElement | null }>({});
 
   const { width, height } = state.difficulty;
@@ -21,6 +22,7 @@ export default function Board({ state, onReveal, onFlag, onChord }: Props) {
   useEffect(() => {
     if (state.status === 'ready') {
       setCursor(0);
+      setNavigationMode(false);
     }
   }, [state.difficulty.id, state.status]);
 
@@ -30,14 +32,17 @@ export default function Board({ state, onReveal, onFlag, onChord }: Props) {
     switch (e.key) {
       case 'ArrowUp':
         e.preventDefault();
+        setNavigationMode(true);
         setCursor((prev) => Math.max(0, prev - width));
         break;
       case 'ArrowDown':
         e.preventDefault();
+        setNavigationMode(true);
         setCursor((prev) => Math.min(totalCells - 1, prev + width));
         break;
       case 'ArrowLeft':
         e.preventDefault();
+        setNavigationMode(true);
         setCursor((prev) => {
           const row = Math.floor(prev / width);
           const col = prev % width;
@@ -46,16 +51,12 @@ export default function Board({ state, onReveal, onFlag, onChord }: Props) {
         break;
       case 'ArrowRight':
         e.preventDefault();
+        setNavigationMode(true);
         setCursor((prev) => {
           const row = Math.floor(prev / width);
           const col = prev % width;
           return row * width + Math.min(width - 1, col + 1);
         });
-        break;
-      case 'Enter':
-      case ' ':
-        e.preventDefault();
-        onReveal(cursor);
         break;
       case 'f':
       case 'F':
@@ -67,13 +68,15 @@ export default function Board({ state, onReveal, onFlag, onChord }: Props) {
         e.preventDefault();
         onChord(cursor);
         break;
+      // Note: Enter/Space are handled by the native button click behavior
     }
   };
 
   useEffect(() => {
+    if (!navigationMode) return;
     const ref = cellRefs.current[cursor];
     if (ref) ref.focus();
-  }, [cursor]);
+  }, [cursor, navigationMode]);
 
   return (
     <div
@@ -87,31 +90,32 @@ export default function Board({ state, onReveal, onFlag, onChord }: Props) {
         gap: '2px',
       }}
     >
-      {rows.map((row) =>
-        cols.map((col) => {
-          const index = row * width + col;
-          const cell = state.cells[index];
-          return (
-            <Cell
-              key={index}
-              cell={cell!}
-              index={index}
-              row={row}
-              col={col}
-              status={state.status}
-              triggeringMine={index === state.triggeringMine}
-              isCursor={cursor === index}
-              onReveal={onReveal}
-              onFlag={onFlag}
-              onChord={onChord}
-              gameState={state}
-              ref={(el) => {
-                cellRefs.current[index] = el;
-              }}
-            />
-          );
-        })
-      )}
+      {rows.map((row) => (
+        <div key={row} role="row" style={{ display: 'contents' }}>
+          {cols.map((col) => {
+            const index = row * width + col;
+            const cell = state.cells[index];
+            const ariaLabel = cellAriaLabel(state, index);
+            return (
+              <Cell
+                key={index}
+                cell={cell!}
+                index={index}
+                status={state.status}
+                triggeringMine={index === state.triggeringMine}
+                isCursor={cursor === index}
+                onReveal={onReveal}
+                onFlag={onFlag}
+                onChord={onChord}
+                ariaLabel={ariaLabel}
+                ref={(el) => {
+                  cellRefs.current[index] = el;
+                }}
+              />
+            );
+          })}
+        </div>
+      ))}
     </div>
   );
 }

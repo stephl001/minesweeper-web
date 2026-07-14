@@ -9,7 +9,7 @@ interface Props {
 
 export default function FaceButton({ status, onNewGame }: Props) {
   return (
-    <button className={styles.button} onClick={onNewGame} title="New Game">
+    <button className={styles.button} onClick={onNewGame} title="New Game" aria-label="New game">
       {status === 'won' && <WinFace />}
       {(status === 'ready' || status === 'playing') && <NeutralFace />}
       {status === 'lost' && <LossFace />}

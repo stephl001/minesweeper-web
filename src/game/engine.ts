@@ -81,7 +81,7 @@ export function reveal(state: GameState, index: number, rng: Rng = Math.random):
       cells: autoFlaggedCells,
       status: 'won',
       revealedSafe,
-      flagsPlaced: newState.flagsPlaced + difficulty.mines - newState.flagsPlaced,
+      flagsPlaced: difficulty.mines,
     };
   }
 

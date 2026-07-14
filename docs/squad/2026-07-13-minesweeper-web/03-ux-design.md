@@ -168,13 +168,21 @@ Logical left-to-right, top-to-bottom order across the whole screen:
 1. Difficulty: Beginner button
 2. Difficulty: Intermediate button
 3. Difficulty: Expert button
-4. Board (single stop; internal navigation via arrow keys, not Tab)
-5. New-game (face) button
+4. New-game (face) button (part of the header bar, which sits above the
+   board per section 2's layout)
+5. Board (single stop; internal navigation via arrow keys, not Tab)
 6. *(wraps back to Difficulty: Beginner on further Tab)*
 
-Shift+Tab reverses this order. This order matches the visual left-to-right,
-top-to-bottom reading order in section 2's layout, so sighted and
-non-sighted tab order agree (no visual/DOM order mismatch).
+Shift+Tab reverses this order. This order matches the visual top-to-bottom
+reading order in section 2's layout (header bar, containing the face button,
+is drawn above the board), so sighted and non-sighted tab order agree (no
+visual/DOM order mismatch) and no CSS reordering is needed to achieve it.
+
+**Correction note (post-review):** an earlier draft of this section listed
+the board before the face button, which contradicted section 2's layout
+(header bar above board) and was flagged in code review (06-review-findings.md
+finding #5). The order above is the corrected, authoritative version —
+DOM order equals visual order equals tab order, face button before board.
 
 ### 5.3 Key bindings (while a cell has board focus)
 

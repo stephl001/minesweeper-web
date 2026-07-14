@@ -24,8 +24,8 @@
   --lcd-bg: #000000;
   --lcd-digit: #ff4040;
 
-  /* Focus outline */
-  --focus-outline: #000080;
+  /* Focus outline (bright blue, distinct from all number colors 1-8) */
+  --focus-outline: #0066cc;
 }
 
 * {

@@ -1,4 +1,4 @@
-import '../src/styles/tokens.css';
+import './styles/tokens.css';
 import { BEGINNER, statusLineText, minesRemaining } from './game';
 import { useGame } from './hooks/useGame';
 import { useTimer } from './hooks/useTimer';
