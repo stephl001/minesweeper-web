@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { createGame, reveal, toggleFlag, reducer, createReducer } from './engine';
+import { createGame, reveal, toggleFlag, chord, reducer, createReducer } from './engine';
 import { BEGINNER, INTERMEDIATE, EXPERT } from './difficulty';
 import { isInputLocked, minesRemaining } from './selectors';
 import type { GameState, Cell } from './types';
@@ -338,6 +338,14 @@ describe('engine', () => {
       const afterReveal = reveal(lostGame, 0);
       const after = afterReveal.cells[0];
       expect(before).toEqual(after);
+    });
+  });
+
+  describe('chord', () => {
+    it('is a no-op in Milestone 1', () => {
+      const game = createGame(BEGINNER);
+      const result = chord(game);
+      expect(result).toEqual(game);
     });
   });
 
