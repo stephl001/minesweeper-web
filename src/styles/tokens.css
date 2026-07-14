@@ -1,0 +1,51 @@
+:root {
+  /* Number colors (1-8) */
+  --num-1: #0000ff;
+  --num-2: #008000;
+  --num-3: #ff0000;
+  --num-4: #000080;
+  --num-5: #800000;
+  --num-6: #008080;
+  --num-7: #000000;
+  --num-8: #808080;
+
+  /* Cell sizing */
+  --cell-size: 24px;
+
+  /* Cell backgrounds */
+  --cell-covered-bg: #c0c0c0;
+  --cell-revealed-bg: #dfdfdf;
+
+  /* Cell bevels (3D effect) */
+  --cell-light: #ffffff;
+  --cell-dark: #808080;
+
+  /* LCD Display */
+  --lcd-bg: #000000;
+  --lcd-digit: #ff4040;
+
+  /* Focus outline (bright blue, distinct from all number colors 1-8) */
+  --focus-outline: #0066cc;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html,
+body {
+  font-family:
+    MS Sans Serif,
+    Arial,
+    sans-serif;
+  background-color: #c0c0c0;
+  padding: 10px;
+}
+
+#root {
+  display: flex;
+  justify-content: center;
+  min-height: 100vh;
+}

@@ -1,0 +1,11 @@
+.board {
+  border: 2px solid;
+  border-top-color: #ffffff;
+  border-left-color: #ffffff;
+  border-right-color: #808080;
+  border-bottom-color: #808080;
+  padding: 10px;
+  background-color: #c0c0c0;
+  max-width: fit-content;
+  margin: 10px auto;
+}

@@ -1,0 +1,19 @@
+.counter {
+  background-color: var(--lcd-bg);
+  border: 2px inset #808080;
+  padding: 4px;
+  font-family: 'Courier New', monospace;
+  min-width: 60px;
+  text-align: center;
+}
+
+.display {
+  color: var(--lcd-digit);
+  font-size: 20px;
+  font-weight: bold;
+  letter-spacing: 2px;
+  height: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
